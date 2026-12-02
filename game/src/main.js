@@ -70,7 +70,11 @@ function applyShotState() {
     game.combo = 24;
     game.maxCombo = 24;
     game.perfects = 96;
-    game.beatNow = 14.5; // mid-dish: wok full of flying ingredients
+    // Beat 4.0 exactly: the lead ingredient (lane 0) sits ON the J drum
+    // — the PERFECT! moment — the next four stream across the wok in a
+    // clean line behind it, and nothing has overshot past the ring
+    // toward the boss column yet.
+    game.beatNow = 4.0; // mid-dish: wok full of flying ingredients
     game.bpm = 180; // cover tempo per the spec (dish base tempo)
     game.flash = { text: 'PERFECT!', color: '#ffd23f', until: game.beatNow + 2 };
     game.state = 'playing';
@@ -148,7 +152,7 @@ function frame(now) {
   handleClick();
   handleDrums();
   if (!shot) game.update(dt); // screenshot states are frozen
-  else if (shot === 'cover') game.beatNow = 14.5; // hold the climax frame
+  else if (shot === 'cover') game.beatNow = 4.0; // hold the climax frame
   ctx.clearRect(0, 0, 1280, 720);
   if (game.state === 'title') {
     screens.drawTitle(game);
@@ -165,6 +169,7 @@ function frame(now) {
     for (const ing of game.ingredients) {
       if (ing.state === 'flying') render.drawIngredient(game, ing);
     }
+    render.drawBoss(game);
     hud.draw(game);
     render.drawFlash(game);
     render.drawCombo(game);
