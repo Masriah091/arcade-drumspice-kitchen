@@ -118,13 +118,15 @@ export class DrumRender {
     c.fillStyle = wg;
     c.beginPath(); c.ellipse(430, 415, 330, 145, 0, 0, Math.PI * 2); c.fill();
     // Quilt tiles inside the wok: alternating cream / chili-red diamonds.
+    // R3: alpha 0.20 -> 0.12 — the R2 quilt competed with the ingredients
+    // and with the combo sub-line that now sits inside the wok.
     c.save();
     c.beginPath(); c.ellipse(430, 415, 322, 138, 0, 0, Math.PI * 2); c.clip();
     for (let row = 0; row < 7; row++) {
       for (let col = 0; col < 11; col++) {
         const tx = 130 + col * 62 + (row % 2) * 31;
         const ty = 292 + row * 42;
-        c.fillStyle = (row + col) % 2 === 0 ? 'rgba(242,230,200,0.20)' : 'rgba(226,72,61,0.20)';
+        c.fillStyle = (row + col) % 2 === 0 ? 'rgba(242,230,200,0.12)' : 'rgba(226,72,61,0.12)';
         c.beginPath();
         c.moveTo(tx, ty - 20); c.lineTo(tx + 28, ty); c.lineTo(tx, ty + 20); c.lineTo(tx - 28, ty);
         c.closePath(); c.fill();
@@ -145,13 +147,46 @@ export class DrumRender {
     fg.addColorStop(1, 'rgba(255,110,30,0)');
     c.fillStyle = fg;
     c.fillRect(140, 400, 580, 280);
-    // Flame tongues.
+    // R3: the bottom third was dead wood — only 7 small tongues. Now a
+    // glowing ember bed fills y 630-672 across the wok's width, with 9
+    // taller flame tongues above it, so the lower frame reads as fire,
+    // not empty planks. (All motion is a function of beatNow: deterministic.)
+    const eg = c.createLinearGradient(0, 628, 0, 676);
+    eg.addColorStop(0, 'rgba(255,110,30,0)');
+    eg.addColorStop(0.5, 'rgba(255,110,30,0.35)');
+    eg.addColorStop(1, 'rgba(255,60,10,0.55)');
+    c.fillStyle = eg;
+    c.fillRect(140, 628, 580, 48);
+    // Glowing coals dotted along the ember bed (fixed layout, no random).
+    for (let i = 0; i < 12; i++) {
+      const ex = 170 + i * 48 + ((i * 37) % 23);
+      const ey = 650 + ((i * 53) % 18);
+      const er = 7 + ((i * 29) % 6);
+      const cg2 = c.createRadialGradient(ex, ey, 1, ex, ey, er + 6);
+      cg2.addColorStop(0, 'rgba(255,190,90,0.9)');
+      cg2.addColorStop(0.6, 'rgba(255,110,30,0.55)');
+      cg2.addColorStop(1, 'rgba(255,110,30,0)');
+      c.fillStyle = cg2;
+      c.beginPath(); c.arc(ex, ey, er + 6, 0, Math.PI * 2); c.fill();
+      c.fillStyle = '#2a160c';
+      c.beginPath(); c.arc(ex, ey, er, 0, Math.PI * 2); c.fill();
+    }
+    // Flame tongues — taller and wider-spread than R2.
     c.fillStyle = '#ff7b2e';
-    for (let i = 0; i < 7; i++) {
-      const fx = 220 + i * 66 + Math.sin(game.beatNow * 3 + i) * 8;
-      const fh = 34 + Math.sin(game.beatNow * 5 + i * 2) * 10;
+    for (let i = 0; i < 9; i++) {
+      const fx = 170 + i * 58 + Math.sin(game.beatNow * 3 + i) * 8;
+      const fh = 42 + Math.sin(game.beatNow * 5 + i * 2) * 14;
       c.beginPath();
-      c.moveTo(fx - 16, 640); c.quadraticCurveTo(fx, 640 - fh, fx + 16, 640);
+      c.moveTo(fx - 17, 648); c.quadraticCurveTo(fx, 648 - fh, fx + 17, 648);
+      c.closePath(); c.fill();
+    }
+    // Inner flame cores, brighter and shorter.
+    c.fillStyle = '#ffd23f';
+    for (let i = 0; i < 9; i++) {
+      const fx = 170 + i * 58 + Math.sin(game.beatNow * 3 + i + 1) * 8;
+      const fh = 24 + Math.sin(game.beatNow * 5 + i * 2 + 1) * 9;
+      c.beginPath();
+      c.moveTo(fx - 9, 648); c.quadraticCurveTo(fx, 648 - fh, fx + 9, 648);
       c.closePath(); c.fill();
     }
   }
@@ -250,14 +285,20 @@ export class DrumRender {
     c.strokeStyle = 'rgba(255,255,255,0.85)';
     c.lineWidth = 3;
     c.beginPath(); c.arc(x, y, r, 0, Math.PI * 2); c.stroke();
-    // Glyph + kind label.
+    // Glyph + kind label — but R3: no text label once the ingredient is
+    // at/inside the strike zone (x > zx-130). The lead ingredient's CHILI
+    // label used to land on the K drum's timing ring; the drum + ring
+    // already say which drum to hit, so the label is redundant there.
+    // Mid-flight labels stay: they teach the lanes.
     c.fillStyle = '#fff';
     c.font = `bold ${Math.round(22 * scale)}px sans-serif`;
     c.textAlign = 'center'; c.textBaseline = 'middle';
     c.fillText(def.glyph, x, y - 2);
-    c.fillStyle = '#f2e6c8';
-    c.font = `bold ${Math.round(11 * scale)}px sans-serif`;
-    c.fillText(def.label, x, y + r + 12);
+    if (x < zx - 130) {
+      c.fillStyle = '#f2e6c8';
+      c.font = `bold ${Math.round(11 * scale)}px sans-serif`;
+      c.fillText(def.label, x, y + r + 12);
+    }
     // Rain ingredients wear a hot red ring instead of a text label,
     // so the Typhoon reads at a glance without covering the combo readout.
     if (ing.rain) {
@@ -383,6 +424,9 @@ export class DrumRender {
   drawFlash(game) {
     const c = this.ctx;
     if (!game.flash || game.beatNow > game.flash.until) return;
+    // R3: the flash used to sit at (640,178) where its right edge touched
+    // the STRIKE ZONE pill (x>=734). It now rides the wok column at x=430,
+    // stacked above the combo readout, clear of every ring and pill.
     c.save();
     c.globalAlpha = 0.95;
     c.fillStyle = game.flash.color;
@@ -390,24 +434,31 @@ export class DrumRender {
     c.textAlign = 'center'; c.textBaseline = 'middle';
     c.shadowColor = game.flash.color;
     c.shadowBlur = 24;
-    c.fillText(game.flash.text, 640, 178);
+    c.fillText(game.flash.text, 430, 186);
     c.restore();
   }
 
   drawCombo(game) {
     const c = this.ctx;
     if (game.combo < 2) return;
+    // R3: the combo block used to sit at x=640, where the strike-zone
+    // ring's left edge (x~731-740 at these heights) sliced through the
+    // sub-line's tail. The whole block now rides the wok column at x=430:
+    // COMBO above the wok rim (rim at y=270 here), sub-line just inside
+    // the wok over the dimmed quilt, both clear of the ring (x>=726).
     c.save();
     c.textAlign = 'center';
+    c.textBaseline = 'middle';
     c.fillStyle = '#ffd23f';
-    c.font = 'bold 54px sans-serif';
+    c.font = 'bold 52px sans-serif';
     c.shadowColor = '#ff7b2e';
     c.shadowBlur = 20;
-    c.fillText(`COMBO x${game.combo}`, 640, 252);
-    c.font = 'bold 20px sans-serif';
+    c.fillText(`COMBO x${game.combo}`, 430, 242);
+    c.font = 'bold 19px sans-serif';
     c.fillStyle = '#f2e6c8';
-    c.shadowBlur = 0;
-    c.fillText(`PERFECT CHAIN x${game.maxCombo} BEST  •  MULTIPLIER x${game.multiplier}`, 640, 282);
+    c.shadowColor = 'rgba(20,8,4,0.9)';
+    c.shadowBlur = 8;
+    c.fillText(`PERFECT CHAIN x${game.maxCombo} BEST  •  MULTIPLIER x${game.multiplier}`, 430, 302);
     c.restore();
   }
 }

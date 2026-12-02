@@ -48,14 +48,19 @@ export class DrumHud {
     c.font = 'bold 14px sans-serif';
     c.fillText(game.dish.name, 1260, 52);
 
-    // Tempo + boss banner under the top bar. The multiplier rides here too
-    // (K2: the scoring system that pays for risk stays visible at all times).
+    // Tempo + boss banner. R3: moved off the spice-jar shelf (it used to
+    // sit at y=92, drawn ON TOP of the jars) into the wok column at x=430,
+    // y=156 — below the jars (which end at y=138), clear of the strike-zone
+    // pill (x>=734). (K1: the scoring system that pays for risk stays
+    // visible at all times.)
     c.textAlign = 'center';
+    c.textBaseline = 'middle';
     c.fillStyle = '#f5a623';
     c.font = 'bold 16px sans-serif';
     const boss = game.bossPhase ? `  •  CHILI TYPHOON ${game.bossPhase}/3` : '';
     const mult = game.multiplier > 1 ? `  •  MULTIPLIER x${game.multiplier}` : '';
-    c.fillText(`TEMPO ${game.bpm || 112} BPM${mult}${boss}`, 640, 92);
+    c.fillText(`TEMPO ${game.bpm || 112} BPM${mult}${boss}`, 430, 156);
+    c.textBaseline = 'alphabetic';
 
     // Bottom control bar: every control named, mute + restart visible.
     c.fillStyle = 'rgba(10,6,4,0.85)';

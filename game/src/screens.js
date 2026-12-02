@@ -47,7 +47,31 @@ export class DrumScreens {
       this.wrapText(body, bodyX, y, 1060 - bodyX, 24);
       y += head === 'HOW TO PLAY' ? 78 : 46;
     });
+    // R3: trio of drums in the empty band, so the title shows the verb
+    // (strike on the beat) instead of blank dark wood.
+    const drumY = 512;
+    ['J', 'K', 'L'].forEach((key, i) => {
+      // R3 fix: centres were 120 px apart with rx 64, so the heads
+      // overlapped like a Venn diagram. Spacing 140 > diameter 128.
+      const dx = 500 + i * 140;
+      const dg = c.createRadialGradient(dx - 10, drumY - 12, 6, dx, drumY, 70);
+      dg.addColorStop(0, '#f2e6c8');
+      dg.addColorStop(1, '#c9a86a');
+      c.fillStyle = dg;
+      c.beginPath(); c.ellipse(dx, drumY, 64, 43, 0, 0, Math.PI * 2); c.fill();
+      c.strokeStyle = '#8f1d16';
+      c.lineWidth = 6;
+      c.beginPath(); c.ellipse(dx, drumY, 64, 43, 0, 0, Math.PI * 2); c.stroke();
+      c.fillStyle = '#8f1d16';
+      c.font = 'bold 34px sans-serif';
+      c.textAlign = 'center'; c.textBaseline = 'middle';
+      c.fillText(key, dx, drumY);
+      c.textBaseline = 'alphabetic';
+    });
+    c.fillStyle = '#f2e6c8';
+    c.font = 'bold 15px sans-serif';
     c.textAlign = 'center';
+    c.fillText('J / K / L — STRIKE ON THE BEAT', 640, 580);
     c.fillStyle = '#ffd23f';
     c.font = 'bold 24px sans-serif';
     c.fillText('PRESS SPACE OR CLICK TO START — SIZZLE TIER', 640, 620);
@@ -77,7 +101,9 @@ export class DrumScreens {
 
   drawDraft(game) {
     const c = this.ctx;
-    c.fillStyle = 'rgba(12,7,4,0.88)';
+    // R3: overlay lightened 0.88 -> 0.72 so the wok still shows behind the
+    // cards — the R2 draft read as a black void at contact-sheet size.
+    c.fillStyle = 'rgba(12,7,4,0.72)';
     c.fillRect(0, 0, 1280, 720);
     c.textAlign = 'center';
     c.fillStyle = '#ffd23f';
@@ -89,6 +115,9 @@ export class DrumScreens {
     c.fillStyle = '#ffd23f';
     c.font = 'bold 26px sans-serif';
     c.fillText('DRAFT A SPICE — pick 1 of 3 (keys 1 / 2 / 3 or click)', 640, 200);
+    // R3: each card carries a spice orb (initial letter on a spice colour)
+    // so the choice reads as three distinct items, not three text boxes.
+    const orbColors = ['#e2483d', '#f5a623', '#3fae5a', '#c93b6e', '#ffd23f', '#ff7b2e'];
     game.draftChoices.forEach((sp, i) => {
       const x = 240 + i * 280;
       const y = 250;
@@ -96,9 +125,22 @@ export class DrumScreens {
       c.strokeStyle = i === 1 ? '#ffd23f' : '#f5a623';
       c.lineWidth = i === 1 ? 4 : 2;
       c.beginPath(); c.roundRect(x, y, 240, 220, 14); c.fill(); c.stroke();
+      // Spice orb at the card's top-left corner. R3 fix: the name is
+      // centred at x+135 (not x+120) so its first letter never hides
+      // behind the orb.
+      c.fillStyle = orbColors[i % orbColors.length];
+      c.beginPath(); c.arc(x + 30, y + 40, 15, 0, Math.PI * 2); c.fill();
+      c.strokeStyle = 'rgba(255,255,255,0.85)';
+      c.lineWidth = 2;
+      c.beginPath(); c.arc(x + 30, y + 40, 15, 0, Math.PI * 2); c.stroke();
+      c.fillStyle = '#fff';
+      c.font = 'bold 18px sans-serif';
+      c.textAlign = 'center'; c.textBaseline = 'middle';
+      c.fillText(sp.name[0], x + 30, y + 40);
+      c.textBaseline = 'alphabetic';
       c.fillStyle = '#ffd23f';
       c.font = 'bold 20px sans-serif';
-      c.fillText(sp.name, x + 120, y + 44);
+      c.fillText(sp.name, x + 135, y + 44);
       c.fillStyle = '#f2e6c8';
       c.font = '16px sans-serif';
       this.wrapCenter(sp.desc, x + 120, y + 84, 200, 22);
@@ -113,6 +155,16 @@ export class DrumScreens {
     c.fillStyle = '#f2e6c8';
     c.font = '18px sans-serif';
     c.fillText(`Next: dish ${next + 1} — ${['STREET SNACK','FEAST PLATTER','ROYAL CURRY','FESTIVAL WOK','MIDNIGHT STEW','INFERNO POT','LEGEND BANQUET'][next]}`, 640, 540);
+    // R3: fill the empty band under the cards with the run's spice shelf.
+    c.fillStyle = '#f5a623';
+    c.font = 'bold 16px sans-serif';
+    const owned = game.spices && game.spices.length
+      ? game.spices.map((s) => s.name).join('  •  ')
+      : 'no spices yet — draft your first above';
+    c.fillText(`SPICES OWNED: ${owned}`, 640, 600);
+    c.fillStyle = '#c9a86a';
+    c.font = 'italic 14px sans-serif';
+    c.fillText('Each spice is permanent for the run — draft to build your kitchen.', 640, 632);
   }
 
   wrapCenter(text, cx, y, maxW, lh) {

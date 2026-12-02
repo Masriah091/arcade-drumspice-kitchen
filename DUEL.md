@@ -46,3 +46,18 @@ Cover flat-b: density 0,852 (dalam band), kontras 68,6 (dalam band).
 K1: skor 246810 + PANS x3 + WAVE 7/7 + TEMPO 180 BPM + MULTIPLIER x4 +
 CHILI TYPHOON 3/3 semua terbaca di cover. K2: PERFECT x24 + pola terbaca.
 **Keputusan: KIRIM — menang K1/K2 telak lawan standar band.**
+
+## R3 — standing R2 vs challenger R3 (2 Des 2026, builder sesi segar)
+Diagnosis R3 (detail: R3-DIAGNOSIS.md): 3 tabrakan teks di cover R2 (banner
+tempo menimpa stoples; PERFECT! menyentuh pill STRIKE ZONE; sub-line COMBO
+ditusuk ring), label CHILI menabrak ring drum K, sepertiga bawah mati, quilt
+terlalu ramai, draft gelap + kartu tanpa ikon, title berpita kosong.
+Perbaikan = restage presentasi saja (hud.js tempo; render.js flash/combo/
+label/quilt/api; screens.js draft orb + title drum trio); logika tak disentuh.
+Duel dua urutan, detail + sheet di duel-evidence/maseiah990/ (DUEL.md,
+r3-duel-ab.jpg, r3-duel-ba.jpg): **R3 menang kedua urutan, margin 3**
+(K1, K3, K4; K2/K5 seri). Cover R3: density 0,834 · kontras 73,4 (PASS).
+Catatan jujur: kemenangan murni presentasi/keterbacaan, bukan gameplay baru.
+KOREKSI EVIDENCE: folder standing/ duel-evidence sempat berisi cover R1
+(drum kepotong + boss tak tampil) — sudah dipulihkan ke R2 dari git HEAD
+sebelum duel R3 dinilai.

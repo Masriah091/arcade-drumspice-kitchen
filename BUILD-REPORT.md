@@ -81,3 +81,24 @@ flat-b menang atas flat-a (margin 2) → depth-a menang atas depth-b (margin 2)
   tempo ganda + zona bergerak (zoneShift); endless loop sesudah dish 7.
 - Satu catatan jujur: cover memakai state beku (?shot=cover) — render nyata
   dari kode game (bukan komposit), sesuai aturan screenshot.
+
+## R3 — restage presentasi (2 Des 2026, builder sesi segar)
+- Diagnosis (R3-DIAGNOSIS.md): cover R2 punya 3 tabrakan teks + label CHILI
+  menabrak ring drum K + sepertiga bawah mati + quilt terlalu ramai; draft
+  gelap tanpa ikon; title berpita kosong. Logika game TIDAK disentuh.
+- Perubahan: hud.js (banner tempo → kolom wajan 430,156); render.js
+  (flash PERFECT! → 430,186; COMBO → 430,242 + sub-line 430,302; label bahan
+  dimatikan di zona pukul; quilt 0,20→0,12; api 9 lidah + alas bara);
+  screens.js (draft overlay 0,72 + orb bumbu + SPICES OWNED; title trio
+  drum J/K/L). Semua ditulis lewat edit di sesi ini (multi-revisi/file).
+- Gauntlet R3: playtest PLAYING (skor 1140, combo x11, 6 PERFECT/5 GOOD,
+  0 miss, 0 error; 1 run pertama bot kalah gameover — timing bot, bukan
+  regresi: run ulang PLAYING); sheetcheck cover density 0,834 · kontras
+  73,4 PASS; loopcheck dossier 915.179 byte (0,873 MB) 2 run byte-identik;
+  isolasi nobody (lihat laporan akhir builder).
+- Duel R3 dua urutan (duel-evidence/maseiah990/DUEL.md): R3 menang margin 3
+  (K1, K3, K4; K2/K5 seri) — layak tembak sebagai pengganti R2.
+- Screenshots R3 (render nyata, q95): 1-cover 232.801 B · 2-title 170.942 B ·
+  3-choice 144.229 B · 4-end 88.181 B (tak berubah dari R2).
+- can_submit: CLI status GAGAL dicek dari sesi ini (proxy 403 tunneling,
+  bukan FALSE) — finisher WAJIB cek ulang sebelum submit.
